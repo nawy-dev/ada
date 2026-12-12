@@ -48,18 +48,21 @@ export const Route = createFileRoute("/")({
           "عادة من ناوي متتبع عادات عربي هادئ: اختر عادة صغيرة، سجّل إنجازك يومًا بيوم، واحفظ بياناتك على جهازك دون حساب أو إنترنت.",
       },
       { property: "og:url", content: "https://ada.nawy.app/" },
-      { property: "og:image", content: "https://ada.nawy.app/icon-512.png" },
-      { property: "og:image:width", content: "512" },
-      { property: "og:image:height", content: "512" },
-      { property: "og:image:alt", content: "أيقونة عادة من ناوي، متتبع عادات عربي" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: "https://ada.nawy.app/og-cover.png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      {
+        property: "og:image:alt",
+        content: "غلاف عادة من ناوي، متتبع عادات عربي بسيط يعمل دون إنترنت",
+      },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "عادة من ناوي | متتبع عادات عربي بسيط يعمل دون إنترنت" },
       {
         name: "twitter:description",
         content:
           "عادة من ناوي متتبع عادات عربي هادئ: اختر عادة صغيرة، سجّل إنجازك يومًا بيوم، واحفظ بياناتك على جهازك دون حساب أو إنترنت.",
       },
-      { name: "twitter:image", content: "https://ada.nawy.app/icon-512.png" },
+      { name: "twitter:image", content: "https://ada.nawy.app/og-cover.png" },
     ],
     links: [{ rel: "canonical", href: "https://ada.nawy.app/" }],
     scripts: [
