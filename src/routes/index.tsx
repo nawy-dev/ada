@@ -31,18 +31,54 @@ import { arabicFmt, num } from "@/lib/format/numbers";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "عادة — اليوم" },
+      { title: "عادة من ناوي | متتبع عادات عربي بسيط يعمل دون إنترنت" },
       {
         name: "description",
-        content: "سجّل عاداتك اليومية بضغطة واحدة، وبياناتك محفوظة على جهازك.",
+        content:
+          "عادة من ناوي متتبع عادات عربي هادئ: اختر عادة صغيرة، سجّل إنجازك يومًا بيوم، واحفظ بياناتك على جهازك دون حساب أو إنترنت.",
       },
-      { property: "og:title", content: "عادة — اليوم" },
+      { name: "robots", content: "index,follow" },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Nawy ناوي" },
+      { property: "og:locale", content: "ar_EG" },
+      { property: "og:title", content: "عادة من ناوي | متتبع عادات عربي بسيط يعمل دون إنترنت" },
       {
         property: "og:description",
-        content: "متتبع عادات هادئ يعمل بدون إنترنت ويحفظ بياناتك على جهازك.",
+        content:
+          "عادة من ناوي متتبع عادات عربي هادئ: اختر عادة صغيرة، سجّل إنجازك يومًا بيوم، واحفظ بياناتك على جهازك دون حساب أو إنترنت.",
       },
-      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://ada.nawy.app/" },
+      { property: "og:image", content: "https://ada.nawy.app/icon-512.png" },
+      { property: "og:image:width", content: "512" },
+      { property: "og:image:height", content: "512" },
+      { property: "og:image:alt", content: "أيقونة عادة من ناوي، متتبع عادات عربي" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "عادة من ناوي | متتبع عادات عربي بسيط يعمل دون إنترنت" },
+      {
+        name: "twitter:description",
+        content:
+          "عادة من ناوي متتبع عادات عربي هادئ: اختر عادة صغيرة، سجّل إنجازك يومًا بيوم، واحفظ بياناتك على جهازك دون حساب أو إنترنت.",
+      },
+      { name: "twitter:image", content: "https://ada.nawy.app/icon-512.png" },
+    ],
+    links: [{ rel: "canonical", href: "https://ada.nawy.app/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "عادة",
+          alternateName: "Nawy Habit",
+          url: "https://ada.nawy.app/",
+          applicationCategory: "HealthApplication",
+          operatingSystem: "Web",
+          inLanguage: "ar",
+          description: "متتبع عادات عربي هادئ يعمل دون إنترنت ويحفظ البيانات على جهاز المستخدم.",
+          isPartOf: { "@type": "WebSite", name: "Nawy ناوي", url: "https://nawy.app/" },
+          sameAs: ["https://www.facebook.com/nawy.dev", "https://github.com/nawy-dev/ada"],
+        }),
+      },
     ],
   }),
   component: TodayPage,
