@@ -452,8 +452,22 @@ const opened = await ev(
   `return location.pathname.startsWith('/habit/') ? 'ok' : 'still on ' + location.pathname;`,
 );
 check("a habit page opens before testing Back", opened === "ok", String(opened));
+const entries = await send("Page.getNavigationHistory");
+log(
+  "WebView history before Back:",
+  JSON.stringify({
+    index: entries.currentIndex,
+    urls: entries.entries.map((e) => e.url.replace(/^https?:\/\/[^/]+/, "")),
+    length: await ev(`return history.length;`),
+  }),
+);
+sh("adb logcat -c");
 sh("adb shell input keyevent KEYCODE_BACK");
 await sleep(2000);
+log(
+  "logcat after Back:",
+  sh("adb logcat -d -t 60 | grep -iE 'back|Capacitor|finish|moveTaskToBack' | tail -15"),
+);
 const appIsUp = sh("adb shell pidof ada.nawy.app").trim() !== "";
 log(
   "after Back, top activity:",
