@@ -435,13 +435,22 @@ await mouse("mouseReleased", grip.x, 4);
 await sleep(800);
 
 // 10) Back goes back inside the app (and only leaves it from the first screen).
-const opened = await ev(`${HELPERS}
+// A real touch, as a person's: a scripted click does not count as a user gesture, and Chrome skips
+// history entries made without one when going Back, which would make this check meaningless.
+const link = await ev(`${HELPERS}
   go('/');
-  const link = await waitFor(() => q('a[href^="/habit/"]'), 5000);
-  if (!link) return 'no habit link on Today';
-  link.click();
-  const ok = await waitFor(() => location.pathname.startsWith('/habit/'), 5000);
-  return ok ? 'ok' : 'the click did not open the habit; still on ' + location.pathname;`);
+  const a = await waitFor(() => q('a[href^="/habit/"]'), 5000);
+  if (!a) return null;
+  a.scrollIntoView({ block: 'center' });
+  await wait(500);
+  const r = a.getBoundingClientRect();
+  return { x: (r.left + r.width / 2) * devicePixelRatio, y: (r.top + r.height / 2) * devicePixelRatio };`);
+if (!link) fail("no habit link on Today");
+sh(`adb shell input tap ${Math.round(link.x)} ${Math.round(link.y) + 63}`);
+await sleep(1500);
+const opened = await ev(
+  `return location.pathname.startsWith('/habit/') ? 'ok' : 'still on ' + location.pathname;`,
+);
 check("a habit page opens before testing Back", opened === "ok", String(opened));
 sh("adb shell input keyevent KEYCODE_BACK");
 await sleep(2000);
