@@ -284,9 +284,22 @@ for (const systemDark of [false, true]) {
     const wantDark = choice === "dark" || (choice === "system" && systemDark);
     const isDark = await ev(`return document.documentElement.classList.contains('dark');`);
     const page = await ev(BG);
-    const screen = rawScreen();
+    // The phone repaints its bars a moment after the page: wait up to 3 s for them to match, and say
+    // how long it took, so a slow update is visible and a stuck one still fails.
+    const started = Date.now();
+    let screen = rawScreen();
+    while (
+      Date.now() - started < 3000 &&
+      !(near(screen.at(540, 6), page) && near(screen.at(40, screen.height - 6), page))
+    ) {
+      await sleep(250);
+      screen = rawScreen();
+    }
     const top = screen.at(540, 6);
     const bottom = screen.at(40, screen.height - 6);
+    log(
+      `bars settled after ${Date.now() - started} ms (${systemDark ? "dark" : "light"}/${choice})`,
+    );
     const name = `bars: phone ${systemDark ? "dark" : "light"}, app ${choice}`;
     check(`${name} - page is ${wantDark ? "dark" : "light"}`, Boolean(isDark) === wantDark);
     check(`${name} - status bar has the page colour`, near(top, page), `bar ${top} page ${page}`);
@@ -452,7 +465,7 @@ const opened = await ev(
   `return location.pathname.startsWith('/habit/') ? 'ok' : 'still on ' + location.pathname;`,
 );
 check("a habit page opens before testing Back", opened === "ok", String(opened));
-const entries = await send("Page.getNavigationHistory");
+const entries = (await send("Page.getNavigationHistory")).result;
 log(
   "WebView history before Back:",
   JSON.stringify({
