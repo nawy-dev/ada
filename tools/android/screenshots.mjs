@@ -292,7 +292,7 @@ for (const systemDark of [false, true]) {
       Date.now() - started < 3000 &&
       !(near(screen.at(540, 6), page) && near(screen.at(40, screen.height - 6), page))
     ) {
-      await sleep(250);
+      await sleep(500);
       screen = rawScreen();
     }
     const top = screen.at(540, 6);

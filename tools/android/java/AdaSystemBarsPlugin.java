@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Build;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 
@@ -71,6 +72,8 @@ public class AdaSystemBarsPlugin extends Plugin {
 
     private void apply() {
         if (!applied) return;
+        Log.d("AdaBars", "apply color=#" + Integer.toHexString(color) + " light=" + lightBackground
+                + " statusBefore=#" + Integer.toHexString(getActivity().getWindow().getStatusBarColor()));
         final Activity activity = getActivity();
         final Window window = activity.getWindow();
         // Android 15+ draws the app edge to edge, so the bars are see-through and show this.
