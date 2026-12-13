@@ -435,9 +435,14 @@ await mouse("mouseReleased", grip.x, 4);
 await sleep(800);
 
 // 10) Back goes back inside the app (and only leaves it from the first screen).
-await ev(
-  `${HELPERS} go('/'); await waitFor(() => q('a[href^="/habit/"]')); q('a[href^="/habit/"]').click(); await waitFor(() => location.pathname.startsWith('/habit/')); return 1;`,
-);
+const opened = await ev(`${HELPERS}
+  go('/');
+  const link = await waitFor(() => q('a[href^="/habit/"]'), 5000);
+  if (!link) return 'no habit link on Today';
+  link.click();
+  const ok = await waitFor(() => location.pathname.startsWith('/habit/'), 5000);
+  return ok ? 'ok' : 'the click did not open the habit; still on ' + location.pathname;`);
+check("a habit page opens before testing Back", opened === "ok", String(opened));
 sh("adb shell input keyevent KEYCODE_BACK");
 await sleep(1500);
 const afterBack = await ev(`return location.pathname;`);
