@@ -281,9 +281,6 @@ for (const systemDark of [false, true]) {
       `${HELPERS} byText('button', ${JSON.stringify(label)})?.click(); await wait(300); return 1;`,
     );
     await sleep(1800); // the colour is sent to the phone after the page repaints
-    log(
-      `step log: ${sh("adb logcat -d -s AdaSystemBars:D | tail -4").trim().replace(/\s+/g, " ")}`,
-    );
     const wantDark = choice === "dark" || (choice === "system" && systemDark);
     const isDark = await ev(`return document.documentElement.classList.contains('dark');`);
     const page = await ev(BG);
@@ -376,6 +373,65 @@ await ev(
   `${HELPERS} q('button[aria-label="إغلاق"]')?.click(); document.activeElement?.blur(); await wait(500); return 1;`,
 );
 sh("adb shell settings put secure show_ime_with_hard_keyboard 0");
+await sleep(800);
+
+// 9b) A card dragged far below (or above) the list stops at the end of the list.
+const grip = await ev(`${HELPERS}
+  go('/');
+  const b = await waitFor(() => q('button[aria-label^="إعادة ترتيب"]'));
+  if (!b) return null;
+  await wait(800);
+  b.scrollIntoView({ block: 'center' });
+  await wait(400);
+  const r = b.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, height: innerHeight };`);
+if (!grip) fail("no drag handle on Today");
+const mouse = (type, x, y) =>
+  send("Input.dispatchMouseEvent", {
+    type,
+    x,
+    y,
+    button: type === "mouseMoved" ? "none" : "left",
+    buttons: type === "mouseReleased" ? 0 : 1,
+    clickCount: 1,
+    pointerType: "mouse",
+  });
+const rowAndList = () =>
+  ev(`const row = document.querySelector('li[style*="transform"].z-20') ?? document.querySelector('li.z-20');
+  if (!row) return null;
+  const list = row.parentElement.getBoundingClientRect();
+  const r = row.getBoundingClientRect();
+  return { rowTop: r.top, rowBottom: r.bottom, listTop: list.top, listBottom: list.bottom, inner: innerHeight };`);
+await mouse("mouseMoved", grip.x, grip.y);
+await mouse("mousePressed", grip.x, grip.y);
+for (let y = grip.y; y < grip.height - 4; y += 25) await mouse("mouseMoved", grip.x, y);
+await mouse("mouseMoved", grip.x, grip.height - 4);
+await sleep(600);
+const low = await rowAndList();
+log("dragged to the bottom of the screen:", JSON.stringify(low));
+check("a card was really picked up by its handle", low !== null);
+if (low) {
+  const room = low.inner - low.listBottom;
+  log(`empty space under the list: ${room.toFixed(0)} css px`);
+  check(
+    "dragging far below the list stops at its end",
+    low.rowBottom <= low.listBottom + 1,
+    `card bottom ${low.rowBottom.toFixed(0)}, list bottom ${low.listBottom.toFixed(0)}`,
+  );
+}
+await shot("09-drag-bottom");
+for (let y = grip.height - 4; y > 4; y -= 25) await mouse("mouseMoved", grip.x, y);
+await sleep(600);
+const high = await rowAndList();
+log("dragged to the top of the screen:", JSON.stringify(high));
+if (high) {
+  check(
+    "dragging far above the list stops at its start",
+    high.rowTop >= high.listTop - 1,
+    `card top ${high.rowTop.toFixed(0)}, list top ${high.listTop.toFixed(0)}`,
+  );
+}
+await mouse("mouseReleased", grip.x, 4);
 await sleep(800);
 
 // 10) Back goes back inside the app (and only leaves it from the first screen).

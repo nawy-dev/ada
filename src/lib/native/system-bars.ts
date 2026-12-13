@@ -47,6 +47,22 @@ export function isLightColor(hex: string): boolean {
   return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5) > 0.5;
 }
 
+let latestSync = 0;
+
+/** Resolves after two frames (the timer is for a hidden page, where frames never come). */
+function nextPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, 100);
+    const done = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => requestAnimationFrame(done));
+    }
+  });
+}
+
 /**
  * Plugin objects are proxies that answer to any property, `then` included, so they travel inside a
  * plain object and are looked up once (registering the same plugin twice only logs a warning).
@@ -71,6 +87,12 @@ function loadBars() {
  */
 export async function syncSystemBars(theme: BarTheme): Promise<void> {
   if (!isNativeApp()) return;
+  const mine = ++latestSync;
+  // The colour is read after the page has repainted. With "remove animations" turned on (a phone
+  // setting) every element gets a 0.01 ms transition, and until it ends getComputedStyle still
+  // answers with the OLD colour, so reading at once painted the bars one theme behind.
+  await nextPaint();
+  if (mine !== latestSync) return; // a newer change started meanwhile; it will apply its own colour
   const color = readPageBackground(theme);
   try {
     const { bars } = await loadBars();

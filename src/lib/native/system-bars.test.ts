@@ -97,6 +97,15 @@ describe("syncSystemBars", () => {
     expect(mocks.setColors).toHaveBeenCalledWith({ color: "#F7F8FA", lightBackground: true });
   });
 
+  it("only applies the newest of two quick changes", async () => {
+    setNative(true);
+    const first = syncSystemBars("light");
+    const second = syncSystemBars("dark");
+    await Promise.all([first, second]);
+    expect(mocks.setColors).toHaveBeenCalledTimes(1);
+    expect(mocks.setColors).toHaveBeenCalledWith({ color: "#121212", lightBackground: false });
+  });
+
   it("does not throw when the phone refuses", async () => {
     setNative(true);
     vi.spyOn(console, "warn").mockImplementation(() => {});
