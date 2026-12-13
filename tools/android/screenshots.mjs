@@ -444,10 +444,19 @@ const opened = await ev(`${HELPERS}
   return ok ? 'ok' : 'the click did not open the habit; still on ' + location.pathname;`);
 check("a habit page opens before testing Back", opened === "ok", String(opened));
 sh("adb shell input keyevent KEYCODE_BACK");
-await sleep(1500);
-const afterBack = await ev(`return location.pathname;`);
+await sleep(2000);
+const appIsUp = sh("adb shell pidof ada.nawy.app").trim() !== "";
+log(
+  "after Back, top activity:",
+  sh("adb shell dumpsys activity activities | grep -E 'ResumedActivity' | head -2").trim(),
+);
+let afterBack = "unreachable";
+try {
+  afterBack = await ev(`return location.pathname;`);
+} catch (error) {
+  log("the page does not answer after Back:", error.message);
+}
 check("Back from a habit page returns to Today", afterBack === "/", `now on ${afterBack}`);
-const appIsUp = sh(`adb shell pidof ada.nawy.app`).trim() !== "";
 check("the app is still running after Back", appIsUp);
 
 ws.close();

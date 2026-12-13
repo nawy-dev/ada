@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Build;
+import android.view.View;
 import android.view.Window;
 
 import androidx.core.view.WindowCompat;
@@ -60,8 +61,12 @@ public class AdaSystemBarsPlugin extends Plugin {
     protected void handleOnConfigurationChanged(Configuration newConfig) {
         super.handleOnConfigurationChanged(newConfig);
         // Capacitor's SystemBars restores the phone's colours in its own handler of this same
-        // event. Posting runs ours after it.
-        getActivity().getWindow().getDecorView().post(this::apply);
+        // event, and it posts that work, so an immediate post of ours can still run BEFORE it and
+        // be undone. Apply again a little later, a few times, to always have the last word.
+        final View decor = getActivity().getWindow().getDecorView();
+        decor.post(this::apply);
+        decor.postDelayed(this::apply, 150);
+        decor.postDelayed(this::apply, 500);
     }
 
     private void apply() {
