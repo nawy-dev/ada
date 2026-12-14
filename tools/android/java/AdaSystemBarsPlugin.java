@@ -4,10 +4,13 @@ import android.app.Activity;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Build;
-import android.util.Log;
+import android.os.Handler;
+import android.os.Looper;
+import android.webkit.WebView;
 import android.view.View;
 import android.view.Window;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
@@ -26,6 +29,10 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  * plugin owns both, and applies them again right after Capacitor's handler has run.
  *
  * The page tells us the colour it is painting (see src/lib/native/system-bars.ts).
+ *
+ * It also makes the system Back button go back inside the app. Without the @capacitor/app plugin
+ * Capacitor closes the app on Back even from a habit page that has a page before it, so Back is
+ * handled here: step back in the WebView's history, and only leave the app from the first screen.
  */
 @CapacitorPlugin(name = "AdaSystemBars")
 public class AdaSystemBarsPlugin extends Plugin {
@@ -33,6 +40,30 @@ public class AdaSystemBarsPlugin extends Plugin {
     private boolean applied = false;
     private int color;
     private boolean lightBackground;
+
+    @Override
+    public void load() {
+        // Capacitor adds its own Back handler while it starts. Android asks the newest handler
+        // first, so ours is added after the start has finished.
+        new Handler(Looper.getMainLooper()).post(() -> {
+            final androidx.appcompat.app.AppCompatActivity activity = getActivity();
+            if (activity == null) return;
+            activity.getOnBackPressedDispatcher().addCallback(activity, new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                    final WebView web = getBridge().getWebView();
+                    if (web.canGoBack()) {
+                        web.goBack();
+                        return;
+                    }
+                    // First screen: let the system (and Capacitor) close the app as usual.
+                    setEnabled(false);
+                    activity.getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            });
+        });
+    }
 
     @PluginMethod
     public void setColors(final PluginCall call) {
@@ -72,8 +103,6 @@ public class AdaSystemBarsPlugin extends Plugin {
 
     private void apply() {
         if (!applied) return;
-        Log.d("AdaBars", "apply color=#" + Integer.toHexString(color) + " light=" + lightBackground
-                + " statusBefore=#" + Integer.toHexString(getActivity().getWindow().getStatusBarColor()));
         final Activity activity = getActivity();
         final Window window = activity.getWindow();
         // Android 15+ draws the app edge to edge, so the bars are see-through and show this.
