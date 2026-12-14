@@ -7,7 +7,6 @@ import {
   useSensors,
   type Announcements,
   type DragEndEvent,
-  type Modifier,
   type ScreenReaderInstructions,
 } from "@dnd-kit/core";
 import {
@@ -36,6 +35,8 @@ import type { Habit } from "@/lib/db/schema";
 import { num } from "@/lib/format/numbers";
 import { cn } from "@/lib/utils";
 
+import { restrictToList } from "./restrict-to-list";
+
 /**
  * Drag-and-drop ordering for the habit lists, built on dnd-kit.
  *
@@ -52,8 +53,6 @@ type SortableApi = Pick<
 >;
 
 const RowDragContext = createContext<SortableApi | null>(null);
-
-const restrictToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
 const instructions: ScreenReaderInstructions = {
   draggable:
@@ -119,7 +118,7 @@ export function HabitSortableList({
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
-      modifiers={[restrictToVerticalAxis]}
+      modifiers={[restrictToList]}
       accessibility={{ announcements, screenReaderInstructions: instructions }}
       onDragEnd={(event) => void onDragEnd(event)}
     >

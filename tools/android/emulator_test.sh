@@ -18,6 +18,11 @@ if [ "$MODE" = screenshots ]; then
   adb shell wm density 420
   sleep 10
 fi
+# The tests talk to the page directly, which does not count as a person using the phone, so the
+# screen would dim (everything 60% darker) and then turn off in the middle of a run.
+adb shell svc power stayon true || true
+adb shell settings put system screen_off_timeout 2147483647 || true
+adb shell input keyevent KEYCODE_WAKEUP || true
 adb logcat -c
 adb shell am start -n $PKG/.MainActivity
 sleep 12
