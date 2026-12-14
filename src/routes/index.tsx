@@ -32,18 +32,57 @@ import { shareText } from "@/lib/native/share-text";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "عادة — اليوم" },
+      { title: "عادة من ناوي | متتبع عادات عربي بسيط يعمل دون إنترنت" },
       {
         name: "description",
-        content: "سجّل عاداتك اليومية بضغطة واحدة، وبياناتك محفوظة على جهازك.",
+        content:
+          "عادة من ناوي متتبع عادات عربي هادئ: اختر عادة صغيرة، سجّل إنجازك يومًا بيوم، واحفظ بياناتك على جهازك دون حساب أو إنترنت.",
       },
-      { property: "og:title", content: "عادة — اليوم" },
+      { name: "robots", content: "index,follow" },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Nawy ناوي" },
+      { property: "og:locale", content: "ar_EG" },
+      { property: "og:title", content: "عادة من ناوي | متتبع عادات عربي بسيط يعمل دون إنترنت" },
       {
         property: "og:description",
-        content: "متتبع عادات هادئ يعمل بدون إنترنت ويحفظ بياناتك على جهازك.",
+        content:
+          "عادة من ناوي متتبع عادات عربي هادئ: اختر عادة صغيرة، سجّل إنجازك يومًا بيوم، واحفظ بياناتك على جهازك دون حساب أو إنترنت.",
       },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:url", content: "https://ada.nawy.app/" },
+      { property: "og:image", content: "https://ada.nawy.app/og-cover.png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      {
+        property: "og:image:alt",
+        content: "غلاف عادة من ناوي، متتبع عادات عربي بسيط يعمل دون إنترنت",
+      },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "عادة من ناوي | متتبع عادات عربي بسيط يعمل دون إنترنت" },
+      {
+        name: "twitter:description",
+        content:
+          "عادة من ناوي متتبع عادات عربي هادئ: اختر عادة صغيرة، سجّل إنجازك يومًا بيوم، واحفظ بياناتك على جهازك دون حساب أو إنترنت.",
+      },
+      { name: "twitter:image", content: "https://ada.nawy.app/og-cover.png" },
+    ],
+    links: [{ rel: "canonical", href: "https://ada.nawy.app/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "عادة",
+          alternateName: "Nawy Habit",
+          url: "https://ada.nawy.app/",
+          applicationCategory: "HealthApplication",
+          operatingSystem: "Web",
+          inLanguage: "ar",
+          description: "متتبع عادات عربي هادئ يعمل دون إنترنت ويحفظ البيانات على جهاز المستخدم.",
+          isPartOf: { "@type": "WebSite", name: "Nawy ناوي", url: "https://nawy.app/" },
+          sameAs: ["https://www.facebook.com/nawy.dev", "https://github.com/nawy-dev/ada"],
+        }),
+      },
     ],
   }),
   component: TodayPage,
@@ -152,7 +191,7 @@ function TodayPage() {
 
   return (
     <main className="mx-auto min-h-[100dvh] max-w-2xl touch-pan-y touch-pinch-zoom px-4 pb-[calc(env(safe-area-inset-bottom)+6.5rem)] pt-5 sm:px-5">
-      <header className="mb-4 flex items-center justify-between gap-3">
+      <header className="mb-5 flex items-center justify-between gap-3">
         <div
           dir="rtl"
           role="group"
@@ -166,14 +205,27 @@ function TodayPage() {
           )}
           <InstallAppButton />
         </div>
-        <div className="flex min-w-0 items-baseline gap-2 text-end">
-          <h1 className="shrink-0 text-sm font-medium leading-none text-muted-foreground">اليوم</h1>
-          <span aria-hidden="true" className="text-muted-foreground/60">
-            ·
-          </span>
+        <div className="min-w-0 text-end">
+          <div className="flex items-center justify-end gap-2">
+            <h1 className="text-xl font-bold leading-tight tracking-tight">اليوم</h1>
+            {view && totalCount > 0 && (
+              <span
+                className={`inline-flex h-5 items-center gap-0.5 rounded-full px-2 text-[11px] font-semibold tabular-nums ${
+                  doneCount === totalCount
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-accent text-primary"
+                }`}
+                role="status"
+                aria-label={`أنجزت ${num(doneCount)} من ${num(totalCount)} عادة اليوم`}
+              >
+                {doneCount === totalCount && <Icon name="check" className="size-3" />}
+                {num(doneCount)}/{num(totalCount)}
+              </span>
+            )}
+          </div>
           <time
             dateTime={today ?? undefined}
-            className="truncate text-sm font-medium leading-none text-muted-foreground"
+            className="mt-0.5 block truncate text-xs font-medium text-muted-foreground"
           >
             {today ? dateFmt.format(parseDayKey(today)) : "\u00a0"}
           </time>
